@@ -66,5 +66,12 @@ window.VIDEOS = [
     source: "ADEME (ConsoMag)",
     duree: "",
     url: "https://agirpourlatransition.ademe.fr/acteurs-education/enseigner/video-comment-les-etudiants-peuvent-sengager-ecologiquement"
+  },
+  {
+    date: "2026-12-04",
+    titre: "Le paradoxe de Simpson : quand les statistiques trompent",
+    source: "Universcience (Le Blob), avec Arte – Voyages au pays des maths",
+    duree: "9 min",
+    url: "https://leblob.fr/videos/le-paradoxe-de-simpson-ou-les-statistiques-vues-de-biais"
   }
 ];
