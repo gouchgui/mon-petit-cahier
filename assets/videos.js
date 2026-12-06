@@ -73,5 +73,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob), avec Arte – Voyages au pays des maths",
     duree: "9 min",
     url: "https://leblob.fr/videos/le-paradoxe-de-simpson-ou-les-statistiques-vues-de-biais"
+  },
+  {
+    date: "2026-12-07",
+    titre: "Infox sur la Lune et la Terre plate : quand le cerveau nous joue des tours",
+    source: "Universcience (Le Blob) – série Infox ? Ripostes !",
+    duree: "8 min",
+    url: "https://leblob.fr/videos/astronomie-quand-le-cerveau-nous-joue-des-tours"
   }
 ];
