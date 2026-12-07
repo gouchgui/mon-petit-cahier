@@ -80,5 +80,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Infox ? Ripostes !",
     duree: "8 min",
     url: "https://leblob.fr/videos/astronomie-quand-le-cerveau-nous-joue-des-tours"
+  },
+  {
+    date: "2026-12-08",
+    titre: "Énergies renouvelables et voitures électriques : comment équilibrer le réseau électrique ?",
+    source: "Universcience (Le Blob) – reportage au laboratoire G2Elab de Grenoble",
+    duree: "6 min",
+    url: "https://leblob.fr/videos/comment-optimiser-le-reseau-electrique-de-demain"
   }
 ];
