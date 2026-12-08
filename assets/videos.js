@@ -87,5 +87,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – reportage au laboratoire G2Elab de Grenoble",
     duree: "6 min",
     url: "https://leblob.fr/videos/comment-optimiser-le-reseau-electrique-de-demain"
+  },
+  {
+    date: "2026-12-09",
+    titre: "Qu’est-ce (vraiment) que l’intelligence artificielle ?",
+    source: "Universcience (Le Blob) – série Guillaume et les algorithmes",
+    duree: "8 min",
+    url: "https://leblob.fr/videos/qu-est-ce-vraiment-que-ia"
   }
 ];
