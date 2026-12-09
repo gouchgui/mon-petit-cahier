@@ -94,5 +94,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Guillaume et les algorithmes",
     duree: "8 min",
     url: "https://leblob.fr/videos/qu-est-ce-vraiment-que-ia"
+  },
+  {
+    date: "2026-12-10",
+    titre: "Comprendre l’évolution de la population mondiale",
+    source: "Universcience (Le Blob), réalisation Ined",
+    duree: "10 min",
+    url: "https://leblob.fr/videos/comprendre-evolution-de-la-population-mondiale"
   }
 ];
