@@ -101,5 +101,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob), réalisation Ined",
     duree: "10 min",
     url: "https://leblob.fr/videos/comprendre-evolution-de-la-population-mondiale"
+  },
+  {
+    date: "2026-12-11",
+    titre: "Canular et trottinettes : comment repérer les fausses revues scientifiques",
+    source: "Universcience (Le Blob) – série Infox ? Ripostes !",
+    duree: "8 min",
+    url: "https://leblob.fr/videos/canular-et-trottinettes-contre-les-revues-predatrices"
   }
 ];
