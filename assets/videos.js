@@ -108,5 +108,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Infox ? Ripostes !",
     duree: "8 min",
     url: "https://leblob.fr/videos/canular-et-trottinettes-contre-les-revues-predatrices"
+  },
+  {
+    date: "2026-12-14",
+    titre: "Des extraterrestres ont-ils construit les pyramides ? Démonter une infox des réseaux sociaux",
+    source: "Universcience (Le Blob) – série Infox ? Ripostes !",
+    duree: "9 min",
+    url: "https://leblob.fr/videos/rigueur-et-dialogue-pour-demystifier-la-pseudo-archeologie"
   }
 ];
