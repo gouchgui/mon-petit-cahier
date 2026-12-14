@@ -115,5 +115,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Infox ? Ripostes !",
     duree: "9 min",
     url: "https://leblob.fr/videos/rigueur-et-dialogue-pour-demystifier-la-pseudo-archeologie"
+  },
+  {
+    date: "2026-12-15",
+    titre: "Sonder les océans : des robots pour comprendre le rôle de l’océan dans le climat",
+    source: "Universcience (Le Blob) – série Dans les coulisses du climat",
+    duree: "7 min",
+    url: "https://leblob.fr/videos/sonder-les-oceans"
   }
 ];
