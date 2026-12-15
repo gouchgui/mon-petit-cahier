@@ -122,5 +122,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Dans les coulisses du climat",
     duree: "7 min",
     url: "https://leblob.fr/videos/sonder-les-oceans"
+  },
+  {
+    date: "2026-12-16",
+    titre: "Le machine learning : comment une IA apprend grâce aux données",
+    source: "Universcience (Le Blob) – série Guillaume et les algorithmes",
+    duree: "10 min",
+    url: "https://leblob.fr/videos/du-machine-learning-et-des-donnees"
   }
 ];
