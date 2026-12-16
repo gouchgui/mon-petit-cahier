@@ -129,5 +129,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Guillaume et les algorithmes",
     duree: "10 min",
     url: "https://leblob.fr/videos/du-machine-learning-et-des-donnees"
+  },
+  {
+    date: "2026-12-17",
+    titre: "Le secret de la pyramide des âges : comprendre la démographie",
+    source: "Universcience (Le Blob) – Cité des sciences, Vidéolexique « Oser le savoir »",
+    duree: "4 min",
+    url: "https://leblob.fr/societe/le-secret-de-la-pyramide-des-ages"
   }
 ];
