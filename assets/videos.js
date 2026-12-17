@@ -136,5 +136,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – Cité des sciences, Vidéolexique « Oser le savoir »",
     duree: "4 min",
     url: "https://leblob.fr/societe/le-secret-de-la-pyramide-des-ages"
+  },
+  {
+    date: "2026-12-18",
+    titre: "La pollution de l’air à Paris a-t-elle vraiment baissé ? Vérifier un chiffre",
+    source: "Universcience (Le Blob) – série Explication",
+    duree: "5 min",
+    url: "https://leblob.fr/videos/la-pollution-de-air-paris-t-elle-vraiment-baisse"
   }
 ];
