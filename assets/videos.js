@@ -143,5 +143,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Explication",
     duree: "5 min",
     url: "https://leblob.fr/videos/la-pollution-de-air-paris-t-elle-vraiment-baisse"
+  },
+  {
+    date: "2026-12-21",
+    titre: "Photos retouchées, vidéos truquées : apprendre à se méfier des images",
+    source: "Universcience (Le Blob) – série Interviews sur le zinc",
+    duree: "5 min",
+    url: "https://leblob.fr/videos/recettes-simples-pour-truquer-une-video"
   }
 ];
