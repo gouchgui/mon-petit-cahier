@@ -150,5 +150,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Interviews sur le zinc",
     duree: "5 min",
     url: "https://leblob.fr/videos/recettes-simples-pour-truquer-une-video"
+  },
+  {
+    date: "2026-12-22",
+    titre: "Nature et biodiversité : comprendre ce qu’est la biodiversité",
+    source: "Universcience (Le Blob) – série « Au tableau Gilles Boeuf ! »",
+    duree: "6 min",
+    url: "https://leblob.fr/videos/nature-et-biodiversite"
   }
 ];
