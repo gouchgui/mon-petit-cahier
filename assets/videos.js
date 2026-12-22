@@ -157,5 +157,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série « Au tableau Gilles Boeuf ! »",
     duree: "6 min",
     url: "https://leblob.fr/videos/nature-et-biodiversite"
+  },
+  {
+    date: "2026-12-23",
+    titre: "Internet : que deviennent nos données personnelles sur les réseaux sociaux ?",
+    source: "Universcience (Le Blob) – série « Les Haut-Parleurs » (TV5 Monde)",
+    duree: "7 min",
+    url: "https://leblob.fr/videos/internet-touche-pas-mes-donnees"
   }
 ];
