@@ -164,5 +164,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série « Les Haut-Parleurs » (TV5 Monde)",
     duree: "7 min",
     url: "https://leblob.fr/videos/internet-touche-pas-mes-donnees"
+  },
+  {
+    date: "2026-12-24",
+    titre: "La Sécurité sociale, comment ça marche ?",
+    source: "Vie publique (DILA) – série Décryptage",
+    duree: "",
+    url: "https://www.vie-publique.fr/video/291484-decryptage-la-securite-sociale-comment-ca-marche"
   }
 ];
