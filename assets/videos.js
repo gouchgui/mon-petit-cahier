@@ -171,5 +171,12 @@ window.VIDEOS = [
     source: "Vie publique (DILA) – série Décryptage",
     duree: "",
     url: "https://www.vie-publique.fr/video/291484-decryptage-la-securite-sociale-comment-ca-marche"
+  },
+  {
+    date: "2026-12-25",
+    titre: "Images ambiguës : pourquoi on ne voit pas tous la même chose",
+    source: "Universcience (Le Blob)",
+    duree: "5 min",
+    url: "https://leblob.fr/videos/images-ambigues-un-casse-tete-pour-le-cerveau"
   }
 ];
