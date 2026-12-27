@@ -178,5 +178,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob)",
     duree: "5 min",
     url: "https://leblob.fr/videos/images-ambigues-un-casse-tete-pour-le-cerveau"
+  },
+  {
+    date: "2026-12-28",
+    titre: "Vitamine C contre les effets des chimios : comment démonter une fausse information",
+    source: "Universcience (Le Blob) – série « Infox ? Ripostes ! »",
+    duree: "8 min",
+    url: "https://leblob.fr/videos/effets-secondaires-des-chimios-la-vitamine-c-une-solution"
   }
 ];
