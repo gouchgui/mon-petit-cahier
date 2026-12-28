@@ -185,5 +185,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série « Infox ? Ripostes ! »",
     duree: "8 min",
     url: "https://leblob.fr/videos/effets-secondaires-des-chimios-la-vitamine-c-une-solution"
+  },
+  {
+    date: "2026-12-29",
+    titre: "Le cycle de l'eau : évaporation, orages et sécheresses",
+    source: "Universcience (Le Blob) – série « Le cycle de l'eau » (CNRS Images)",
+    duree: "4 min",
+    url: "https://leblob.fr/videos/insoutenable-legerete-de-eau"
   }
 ];
