@@ -192,5 +192,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série « Le cycle de l'eau » (CNRS Images)",
     duree: "4 min",
     url: "https://leblob.fr/videos/insoutenable-legerete-de-eau"
+  },
+  {
+    date: "2026-12-30",
+    titre: "Cyberespionnage, phishing : nos smartphones menacés",
+    source: "Universcience (Le Blob) – série Reportages",
+    duree: "5 min",
+    url: "https://leblob.fr/videos/cyberespionnage-phishing-nos-smartphones-menaces"
   }
 ];
