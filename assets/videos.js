@@ -199,5 +199,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Reportages",
     duree: "5 min",
     url: "https://leblob.fr/videos/cyberespionnage-phishing-nos-smartphones-menaces"
+  },
+  {
+    date: "2026-12-31",
+    titre: "Demain, tous urbains : comment les villes grandissent",
+    source: "Universcience (Le Blob) – série Interviews",
+    duree: "9 min",
+    url: "https://leblob.fr/videos/demain-tous-urbains"
   }
 ];
