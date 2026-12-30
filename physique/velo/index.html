@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le vélo et ses trajectoires · Mon petit cahier</title>
+<meta name="claude:search" content="Simulation interactive d’un vélo qui roule, pour un TP de physique-chimie en lycée professionnel sur le référentiel et la trajectoire. On choisit l’observateur (spectateur au bord de la route, cycliste, deuxième cycliste, conducteur d’une voiture qui double), le point suivi (valve ou centre de la roue) et la vue : d’ensemble, subjective (téléphone, vitre de voiture, guidon) ou 3D depuis les yeux. La trajectoire se dessine en points comme une chronophotographie. Questions guidées intégrées : hypothèses, observations, validation, conclusion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#1b1e24,#e8eaee);--mute:light-dark(#566070,#a2a9b6);--card:light-dark(#f2f4f8,#1b1f27);--line:light-dark(#d6dbe3,#2f3542);--road:#262b33;--hi:#4fb0ee;--ok:light-dark(#17824a,#4fd08a);--ko:light-dark(#c62828,#ff7a73);--btn:light-dark(#262b33,#4fb0ee);--btnt:light-dark(#ffffff,#0b1b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,select,textarea{font:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="../index.html" style="display:block;background:#15181d;color:#fff;font:600 15px/1.4 system-ui,sans-serif;padding:12px 16px;text-decoration:none">&#8592; Retour à l’espace physique-chimie · Mon petit cahier</a>
+
+
+<style>
+#sim{background:var(--road);color:#fff;padding:20px 16px 24px}
+#sim .in{max-width:1240px;margin:auto}
+.kick{color:#b9c2cf;font-size:14px;margin:0 0 6px}
+h1{font-size:clamp(30px,5vw,48px);font-weight:700;letter-spacing:-.01em}
+.pb{margin:10px 0 16px;font-size:17px;color:#dfe5ee;max-width:70ch}
+.pb b{color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+#st{margin:0;font-weight:600;font-size:17px}
+.sp{margin:0;color:#b9c2cf;font-size:14px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#a9dbf7}
+canvas{display:block;width:100%;height:300px}
+.big{position:absolute;inset:0;margin:auto;width:max-content;height:56px;padding:0 26px;border-radius:999px;border:0;background:#fff;color:#1b1e24;font-weight:600;font-size:18px;box-shadow:0 6px 24px #0006;cursor:pointer}
+.pr{display:flex;gap:12px;align-items:center;margin-top:10px}
+.prog{flex:1;height:6px;background:#ffffff26;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--hi)}
+#turns{font-size:14px;color:#b9c2cf;white-space:nowrap}
+.ctl{display:grid;gap:12px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lab{font-size:14px;color:#b9c2cf;min-width:6.5em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+#sim button:not(.big){min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #ffffff4d;background:transparent;color:#fff;cursor:pointer}
+#sim button[aria-pressed=true]{background:#fff;color:#1b1e24;border-color:#fff;font-weight:600}
+#sim button.play{background:var(--hi);border-color:var(--hi);color:#0b1b2a;font-weight:600;min-width:8.5em}
+.dA,.dC{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid #fff}
+.dA{background:#e5383b}.dC{background:#3060e0}
+.keys{font-size:13px;color:#9aa4b2;margin:0}
+.rot{display:none;font-size:14px;color:#dfe5ee;margin:8px 0 0}
+@media (hover:none){.keys{display:none}}
+@media (max-width:520px) and (orientation:portrait){.rot{display:block}}
+@media (max-width:600px){#sim button:not(.big){padding:8px 11px;font-size:15px}.lab{min-width:0;width:100%}.ctl{gap:10px}}
+.proj .pb,.proj .kick,.proj h1,.proj main,.proj .keys,.proj footer,.proj .rot{display:none}
+.proj #sim{min-height:100vh;padding-top:12px}
+.proj #sim .in{max-width:min(1700px,calc((100vh - 350px) * 2.1))}
+.proj .ctl{display:flex;flex-wrap:wrap;gap:10px 22px}
+.proj .lab{display:none}
+.proj .ctl>.row:first-child{order:-2}.proj #rowView{order:-1}
+</style>
+<section id="sim">
+ <div class="in">
+  <p class="kick">Physique-chimie · 2nde bac pro · Chapitre 2 : caractéristiques du mouvement d’un objet · Objectif 3</p>
+  <h1>Le vélo et ses trajectoires</h1>
+  <p class="pb"><b>Problématique :</b> les trajectoires sont-elles indépendantes du référentiel choisi ?</p>
+  <div class="bar">
+   <p id="st" aria-live="polite">Tu es le spectateur, immobile au bord de la route.</p>
+   <p class="sp">Vélo : 15 km/h · voiture : 30 km/h · animation au ralenti</p>
+  </div>
+  <div class="stage" id="stage">
+   <canvas id="cv" role="img" aria-label="Animation : un cycliste roule sur une route, une voiture le double, un spectateur regarde depuis le trottoir. La trajectoire du point suivi se dessine."></canvas>
+   <button class="big" id="big">&#9654;&#xFE0E; Lancer l’animation</button>
+  </div>
+  <div class="pr"><div class="prog"><i id="pg"></i></div><span id="turns"></span></div>
+  <p class="rot">Astuce : tourne ton téléphone à l’horizontale pour agrandir l’animation.</p>
+  <div class="ctl">
+   <div class="row">
+    <button class="play" id="play">&#9654;&#xFE0E; Lecture</button>
+    <button id="step">Image suivante &#8594;</button>
+    <button id="rst">&#8634; Recommencer</button>
+   </div>
+   <div class="row">
+    <span class="lab">Observateur</span>
+    <div class="seg" id="obsSeg" role="group" aria-label="Observateur">
+     <button data-v="spect">Spectateur (bord de la route)</button>
+     <button data-v="cycl">Le cycliste</button>
+     <button data-v="cycl2">2e cycliste à côté</button>
+     <button data-v="car">Conducteur de la voiture</button>
+    </div>
+   </div>
+   <div class="row" id="rowView">
+    <span class="lab">Vue</span>
+    <div class="seg" id="viewSeg" role="group" aria-label="Type de vue">
+     <button data-v="all">D’ensemble</button>
+     <button data-v="subj">Subjective</button>
+     <button data-v="3d">3D (ses yeux)</button>
+    </div>
+   </div>
+   <div class="row">
+    <span class="lab">Point suivi</span>
+    <div class="seg" id="ptSeg" role="group" aria-label="Point suivi">
+     <button data-v="A"><i class="dA"></i>Valve (A)</button>
+     <button data-v="C"><i class="dC"></i>Centre de la roue (C)</button>
+     <button data-v="AC">Les deux</button>
+    </div>
+    <span class="lab">Trace</span>
+    <div class="seg" id="trSeg" role="group" aria-label="Type de trace">
+     <button data-v="dots">Points</button>
+     <button data-v="line">Ligne</button>
+    </div>
+   </div>
+   <div class="row">
+    <span class="lab">Vitesse</span>
+    <div class="seg" id="spdSeg" role="group" aria-label="Vitesse de l’animation">
+     <button data-v="0.5">Lente</button>
+     <button data-v="1">Normale</button>
+     <button data-v="2">Rapide</button>
+    </div>
+    <button id="projBtn">Mode projection</button>
+   </div>
+   <p class="keys">Raccourcis clavier : espace = lecture / pause · flèche droite = image suivante · touches 1 à 4 = observateur · V = changer de vue · R = recommencer</p>
+  </div>
+ </div>
+</section>
+
+<style>
+main{max-width:960px;margin:auto;padding:28px 16px 40px}
+.intro{color:var(--mute);margin:0 0 8px}
+.step{padding:26px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:8px}
+h2{font-size:clamp(22px,3vw,28px);display:flex;gap:12px;align-items:center}
+.n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--hi);color:#0b1b2a;display:grid;place-items:center;font-size:18px;font-weight:700}
+.step>p{margin:12px 0 0;max-width:70ch}
+.tip{padding:10px 14px;border-left:4px solid var(--hi);background:var(--card);border-radius:0 10px 10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:16px 0}
+.card{background:var(--card);border-radius:12px;padding:14px 16px 16px}
+.card h3{font-size:17px;font-weight:600}
+.fld{margin-top:10px}
+.fld label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.sw{display:flex;gap:8px;align-items:center}
+select{flex:1;min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select:disabled{opacity:.85}
+.fld.ok select{border:2px solid var(--ok)}
+.fld.ko select{border:2px solid var(--ko)}
+.mk{flex:none;width:22px;text-align:center;font-size:19px}
+.ok .mk,.cr.ok b{color:var(--ok)}
+.ko .mk,.cr.ko b{color:var(--ko)}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--btn);color:var(--btnt);font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.65;cursor:default}
+.msg{margin:10px 0 0;font-weight:500;min-height:1.5em}
+.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+ol.how{margin:12px 0 0;padding-left:22px}
+.cr{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--card);margin-top:8px}
+.cr b{flex:none;font-size:19px;line-height:1.3}
+.wait{color:var(--mute);font-style:italic}
+fieldset{border:0;padding:14px 16px;margin:12px 0 0;background:var(--card);border-radius:12px}
+legend{float:left;width:100%;padding:0;margin-bottom:8px;font-weight:600}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:color-mix(in srgb,var(--hi) 12%,transparent)}
+.opt input{flex:none;width:20px;height:20px;margin:0;accent-color:#2b8fd6}
+.fb{margin:6px 0 0;font-size:15px}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+#qs{font-weight:600;margin:14px 0 0}
+textarea{display:block;width:100%;min-height:120px;font-size:16px;padding:12px;margin:14px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.model{margin-top:18px;padding:16px 18px;border-left:5px solid var(--hi);background:var(--card);border-radius:0 12px 12px 0}
+.model p{margin:0}
+.ret{margin-top:16px;padding:18px 20px;border-radius:12px;background:var(--road);color:#fff}
+.ret h3{font-size:20px}
+.ret ul{margin:10px 0 0;padding-left:20px}
+.ret li{margin-top:6px}
+.ret .bonus{margin:12px 0 0;color:#c8d0dc;font-size:15px}
+footer{max-width:960px;margin:auto;padding:20px 16px 40px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0}
+.ghost{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+</style>
+<main>
+ <p class="intro">Fais les étapes dans l’ordre et recopie tes réponses sur ta fiche de TP (objectif 3).</p>
+
+ <section class="step" id="s1">
+  <h2><span class="n">1</span>Je formule mes hypothèses</h2>
+  <p>Avant de lancer l’animation : d’après toi, quelle trajectoire voit chaque observateur ?</p>
+  <div class="grid" id="hyp"></div>
+  <button class="btn" id="hypBtn">J’enregistre mes hypothèses</button>
+  <p class="msg" id="hypMsg"></p>
+ </section>
+
+ <section class="step" id="s2">
+  <h2><span class="n">2</span>J’observe avec l’animation</h2>
+  <ol class="how">
+   <li>Choisis un <b>observateur</b> (l’observateur, c’est toi).</li>
+   <li>Choisis le <b>point suivi</b> : la valve (A) ou le centre de la roue (C).</li>
+   <li>Lance l’animation et regarde la forme de la trace.</li>
+  </ol>
+  <p class="tip">Conseil : remplis ce tableau avec la vue <b>d’ensemble</b>. Les vues « subjective » et « 3D » te mettent à la place de l’observateur, mais l’angle de vue peut déformer ce que tu vois.</p>
+  <div class="grid" id="obs"></div>
+  <button class="btn" id="obsBtn">Je vérifie mes observations</button>
+  <p class="msg" id="obsMsg"></p>
+ </section>
+
+ <section class="step" id="s3">
+  <h2><span class="n">3</span>Je valide ou j’invalide mes hypothèses</h2>
+  <div id="cmp"></div>
+ </section>
+
+ <section class="step" id="s4">
+  <h2><span class="n">4</span>Je réfléchis</h2>
+  <div id="qcm"></div>
+  <p id="qs"></p>
+ </section>
+
+ <section class="step" id="s5">
+  <h2><span class="n">5</span>Je réponds à la problématique</h2>
+  <p><b>Les trajectoires sont-elles indépendantes du référentiel choisi ?</b> Réponds par une ou deux phrases, en t’appuyant sur ce que tu as observé.</p>
+  <label for="concl" class="intro" style="display:block;margin-top:12px">Ma réponse</label>
+  <textarea id="concl" placeholder="Non, car…"></textarea>
+  <button class="btn" id="revBtn">Voir une réponse possible</button>
+  <div id="model" hidden>
+   <div class="model"><p><b>Non.</b> La trajectoire d’un point dépend du référentiel choisi. Pour le cycliste, la valve décrit un cercle (trajectoire circulaire) ; pour le spectateur au bord de la route, elle décrit une courbe en arches (trajectoire quelconque). Pour décrire un mouvement, il faut donc toujours préciser le référentiel.</p></div>
+   <div class="ret">
+    <h3>À retenir</h3>
+    <ul>
+     <li><b>Référentiel :</b> objet par rapport auquel on repère la position ou le mouvement d’un autre objet.</li>
+     <li><b>Trajectoire :</b> ensemble des positions occupées par un point au cours du temps.</li>
+     <li>Une trajectoire peut être <b>rectiligne</b> (une droite), <b>circulaire</b> (un cercle) ou <b>quelconque</b> (une autre courbe).</li>
+     <li>Un même objet peut être <b>au repos</b> dans un référentiel et <b>en mouvement</b> dans un autre : la trajectoire dépend du référentiel.</li>
+    </ul>
+    <p class="bonus">Le savais-tu ? La courbe en arches tracée par la valve vue du bord de la route s’appelle une cycloïde.</p>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>
+ <p>Tes réponses restent sur cet écran pendant la séance.</p>
+ <button class="ghost" id="clr">Effacer toutes mes réponses</button>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const R=.35,RV=.315,TURN=2*Math.PI*R,WB=.52,Y0=-.62,VH=4.15,DOTS=12,DEG=Math.PI/180;
+const L={b:0,b2:.5,car:1.0,sp:-.5};
+const Z={b:0,b2:1.4,car:2.9,sp:-3};
+const XP=-1.6;
+const OBS=[
+ {id:'spect',name:'Spectateur au bord de la route',par:'le spectateur'},
+ {id:'cycl',name:'Le cycliste sur son vélo',par:'le cycliste'},
+ {id:'cycl2',name:'Un 2e cycliste à côté',par:'le 2e cycliste'},
+ {id:'car',name:'Une voiture qui double',par:'la voiture'}
+];
+const STATUS={
+ all:{spect:'Tu es le spectateur, immobile au bord de la route.',cycl:'Tu es le cycliste, assis sur son vélo.',cycl2:'Tu es un 2e cycliste qui roule à côté, à la même vitesse (15 km/h).',car:'Tu es dans la voiture qui double à 30 km/h (le vélo roule à 15 km/h).'},
+ subj:{spect:'Tu filmes le vélo avec ton téléphone, immobile au bord de la route.',cycl:'Tu regardes ta roue avant, depuis tes yeux de cycliste.',cycl2:'Tu roules à côté, à la même vitesse : tu regardes le vélo sur ta droite.',car:'Tu conduis à 30 km/h et tu regardes le vélo par la vitre de droite.'},
+ '3d':{spect:'Vue 3D : tes yeux de spectateur, au bord de la route.',cycl:'Vue 3D : tu regardes ta roue avant, depuis tes yeux de cycliste.',cycl2:'Vue 3D : tes yeux de 2e cycliste, tu regardes la roue de ton voisin.',car:'Vue 3D : tes yeux de conducteur, tu regardes par la vitre de droite.'}
+};
+const ANS={spect:{C:'rect',A:'quel'},cycl:{C:'repos',A:'circ'},cycl2:{C:'repos',A:'circ'},car:{C:'rect',A:'quel'}};
+const OPTS=[['repos','Au repos'],['rect','Rectiligne'],['circ','Circulaire'],['quel','Quelconque']];
+const LAB={repos:'au repos',rect:'rectiligne',circ:'circulaire',quel:'quelconque'};
+const PN={C:'Centre de la roue (point C)',A:'Valve (point A)'};
+const QS=[
+ {q:'Le spectateur et le cycliste regardent la même valve, au même moment. Voient-ils la même trajectoire ?',o:['Oui','Non'],a:1,f:'Le spectateur voit des arches, le cycliste voit un cercle : une seule valve, mais deux trajectoires différentes.'},
+ {q:'Le cycliste et le 2e cycliste voient exactement la même trajectoire. Pourquoi ?',o:['Ils regardent la même roue','Ils roulent à la même vitesse, dans le même sens','Ils sont sur la même route'],a:1,f:'Ils sont au repos l’un par rapport à l’autre : ils voient donc le même mouvement.'},
+ {q:'Par rapport au cycliste, le centre de la roue (point C) est :',o:['en mouvement','au repos'],a:1,f:'Le point C reste toujours à la même place par rapport au cycliste.'},
+ {q:'Comme dans la fiche n°1 : Lucas suit Romain en voiture, à la même vitesse. Par rapport à Lucas, la trajectoire de la valve du vélo de Romain est :',o:['rectiligne','circulaire','quelconque'],a:1,f:'Lucas roule à la même vitesse que Romain, comme le 2e cycliste : il voit la valve tourner en rond.'},
+ {q:'Défi : depuis la voiture qui double, dans quel sens le vélo se déplace-t-il ?',o:['Vers l’avant','Il ne bouge pas','Vers l’arrière'],a:2,f:'La voiture va deux fois plus vite que le vélo : depuis la voiture, le vélo semble reculer, alors qu’il avance par rapport au sol.'},
+ {q:'Défi (vue 3D) : depuis ses yeux, le cycliste voit la valve faire des allers-retours sur une droite. Pourtant, par rapport au cycliste, la trajectoire de la valve est :',o:['rectiligne','circulaire','quelconque'],a:1,f:'Il voit sa roue par la tranche, comme une pièce de monnaie vue de côté : le cercle ressemble à un trait. La trajectoire, elle, reste un cercle.'},
+ {q:'Pour dire si un objet est en mouvement ou au repos, que faut-il toujours préciser ?',o:['Sa vitesse','Le référentiel : par rapport à quoi on l’observe','Sa masse'],a:1,f:'Un objet peut être au repos dans un référentiel et en mouvement dans un autre.'}
+];
+const S={obs:'spect',view:'all',pt:'A',tr:'dots',spd:1,u:0,started:false,hyp:{},hypLock:false,ob:{},obChk:false,obDone:false,q:{},txt:'',rev:false};
+let N=3,D=N*TURN,Wm=1,CW=0,CH=0,dpr=1,VX=0,VY=0,VW=0,VHh=0,k=1,cam=0,mir=1,playing=false,last=0,proj=false,clrArm=0;
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+/* positions (mètres) ; u = nombre de tours de roue */
+const sOf=u=>u*TURN, xm=u=>-D/2+sOf(u), x2=u=>xm(u)-.6, xc=u=>-D+2*sOf(u);
+const CAM={spect:()=>0,cycl:u=>xm(u),cycl2:u=>x2(u)+.3,car:u=>xc(u)};
+const OX={spect:()=>XP,cycl:u=>xm(u),cycl2:u=>x2(u),car:u=>xc(u)};
+const pA=u=>{const t=u*2*Math.PI;return{x:xm(u)+WB-RV*Math.sin(t),y:R-RV*Math.cos(t)}};
+const pC=u=>({x:xm(u)+WB,y:R});
+const PTS=()=>S.pt==='AC'?[[pC,'#3060e0','C'],[pA,'#e5383b','A']]:S.pt==='C'?[[pC,'#3060e0','C']]:[[pA,'#e5383b','A']];
+
+/* outils de dessin */
+const world=()=>ctx.setTransform(dpr*mir*k,0,0,-dpr*k,dpr*(VX+VW/2-mir*cam*k),dpr*(VY+VHh+Y0*k));
+const screen=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
+const sx=x=>VX+VW/2+mir*(x-cam)*k, sy=y=>VY+VHh-(y-Y0)*k;
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+const circ=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()};
+const ring=(x,y,r,c,w)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()};
+const line=(p,c,w)=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()};
+const poly=(p,c)=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=c;ctx.fill()};
+const rr=(x,y,w,h,r)=>{ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
+const hash=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+function joint(a,b,Lg,pick){const dx=b[0]-a[0],dy=b[1]-a[1],d0=Math.hypot(dx,dy)||1e-6,d=Math.min(d0,2*Lg-1e-3),h=Math.sqrt(Lg*Lg-d*d/4),mx=a[0]+dx/2,my=a[1]+dy/2,nx=-dy/d0,ny=dx/d0;return pick([mx+nx*h,my+ny*h],[mx-nx*h,my-ny*h])}
+const fwd=(a,b)=>a[0]>b[0]?a:b, low=(a,b)=>a[1]<b[1]?a:b;
+
+const P1={frame:'#ff7a00',jersey:'#ffc83d',sleeve:'#f0b22a',shorts:'#2a2d34',farleg:'#1d1f25',skin:'#f1c7a3',skinD:'#d9a985',helmet:'#ffffff',tire:'#22252b',rim:'#9aa1ab',dark:'#33363d'};
+const P2={frame:'#8b7fc0',jersey:'#cbc2ea',sleeve:'#b9afe0',shorts:'#555a66',farleg:'#464a55',skin:'#e2bd9e',skinD:'#c9a283',helmet:'#e4e1f2',tire:'#3a3e46',rim:'#a9afb9',dark:'#4a4e58'};
+const CARB=[[-2.08,.22],[-2.12,.7],[-1.95,.86],[-1.2,.93],[-.8,1.42],[.42,1.44],[1.08,.96],[1.95,.85],[2.12,.62],[2.1,.22]];
+const WIN1=[[-1.06,.99],[-.74,1.36],[-.2,1.37],[-.2,.99]],WIN2=[[-.08,.99],[-.08,1.37],[.38,1.38],[.95,.99]];
+
+/* ---------- vue de côté (d'ensemble et subjective) ---------- */
+function rider(m,y0,u){
+ const t=u*2*Math.PI;
+ const bb=[m-.06,y0+.29],ph=-t/2.2+.6,cr=.17;
+ return{t,bb,pn:[bb[0]+cr*Math.cos(ph),bb[1]+cr*Math.sin(ph)],pf:[bb[0]-cr*Math.cos(ph),bb[1]-cr*Math.sin(ph)],hip:[m-.25,y0+1.0],sh:[m+.05,y0+1.42],hand:[m+.39,y0+.98]};
+}
+function wheel(x,y,t,P,valve){
+ ring(x,y,R-.022,P.tire,.045);ring(x,y,.3,P.rim,.014);
+ for(let i=0;i<10;i++){const a=-Math.PI/2-t+i*Math.PI/5;line([[x,y],[x+.29*Math.cos(a),y+.29*Math.sin(a)]],P.rim,.008)}
+ circ(x,y,.035,P.dark);
+ if(valve){const a=-Math.PI/2-t;line([[x+.27*Math.cos(a),y+.27*Math.sin(a)],[x+.325*Math.cos(a),y+.325*Math.sin(a)]],'#555',.025)}
+}
+function bike(m,y0,u,P,main){
+ const {t,bb,pn,pf,hip,sh,hand}=rider(m,y0,u),fx=m+WB,rx=m-WB,wy=y0+R;
+ const st=[m-.24,y0+.88],ht=[m+.36,y0+.88],hb=[m+.4,y0+.7];
+ const kf=joint(hip,pf,.48,fwd),kn=joint(hip,pn,.48,fwd),el=joint(sh,hand,.3,low);
+ wheel(rx,wy,t,P,false);wheel(fx,wy,t,P,main);
+ line([hip,kf],P.farleg,.11);line([kf,pf],P.skinD,.085);line([pf,[pf[0]+.1,pf[1]]],P.dark,.05);
+ line([[rx,wy],bb],P.frame,.035);line([[rx,wy],st],P.frame,.03);line([bb,st],P.frame,.04);line([st,ht],P.frame,.04);line([bb,hb],P.frame,.045);line([ht,hb],P.frame,.05);line([hb,[fx,wy]],P.frame,.035);
+ ring(bb[0],bb[1],.09,P.dark,.025);line([bb,pf],P.dark,.03);line([bb,pn],P.dark,.03);
+ line([st,[m-.26,y0+.97]],P.dark,.03);line([[m-.37,y0+.99],[m-.15,y0+1.0]],P.dark,.05);
+ line([ht,[m+.44,y0+.96],[m+.42,y0+.88]],P.dark,.03);
+ line([hip,sh],P.jersey,.17);
+ line([hip,kn],P.shorts,.12);line([kn,pn],P.skin,.09);line([pn,[pn[0]+.1,pn[1]]],P.dark,.05);
+ line([sh,el],P.sleeve,.085);line([el,hand],P.skin,.065);
+ circ(m+.16,y0+1.6,.1,P.skin);
+ ctx.beginPath();ctx.arc(m+.15,y0+1.62,.12,-.15,Math.PI+.25);ctx.closePath();ctx.fillStyle=P.helmet;ctx.fill();ctx.strokeStyle=P.dark;ctx.lineWidth=.012;ctx.stroke();
+}
+function car(cx,y0,u){
+ const t=2*sOf(u)/.31,P=a=>a.map(([x,y])=>[cx+x,y0+y]);
+ poly(P(CARB),'#6f98b9');poly(P(WIN1),'#d4ebf8');poly(P(WIN2),'#d4ebf8');
+ circ(cx+.2,y0+1.14,.1,'#3b414b');
+ line(P([[-.14,.96],[-.14,.32]]),'#5a809e',.02);
+ rect(cx+1.98,y0+.62,.12,.08,'#fff1b8');rect(cx-2.12,y0+.64,.08,.1,'#e05a4f');
+ for(const wx of[-1.3,1.35]){const x=cx+wx,y=y0+.31;circ(x,y,.37,'#41596d');circ(x,y,.31,'#23262c');circ(x,y,.17,'#c5ccd5');for(let i=0;i<5;i++){const a=-t+i*Math.PI*2/5;line([[x,y],[x+.15*Math.cos(a),y+.15*Math.sin(a)]],'#8d96a2',.03)}}
+}
+function walker(x,y){
+ line([[x-.05,y+.9],[x-.1,y+.02]],'#4b5563',.1);line([[x+.05,y+.9],[x+.1,y+.02]],'#4b5563',.1);
+ line([[x,y+.9],[x,y+1.4]],'#d98a6c',.3);
+ line([[x-.15,y+1.36],[x-.19,y+.98]],'#d98a6c',.08);line([[x+.15,y+1.36],[x+.19,y+.98]],'#d98a6c',.08);
+ circ(x-.2,y+.95,.045,'#e9c3a2');circ(x+.2,y+.95,.045,'#e9c3a2');
+ circ(x,y+1.6,.12,'#e9c3a2');
+ ctx.beginPath();ctx.arc(x,y+1.62,.125,0,Math.PI);ctx.fillStyle='#4a3426';ctx.fill();
+}
+function scene2d(h){
+ const x0=cam-Wm/2-3,x1=cam+Wm/2+3,u=S.u;
+ screen();const g=ctx.createLinearGradient(0,VY,0,sy(2.05));g.addColorStop(0,'#78c3f1');g.addColorStop(1,'#d6effb');ctx.fillStyle=g;ctx.fillRect(VX,VY,VW,VHh);
+ world();
+ rect(x0,1.74,x1-x0,.34,'#8cc46c');
+ for(let i=Math.floor(x0/3.4);i<=Math.ceil(x1/3.4);i++){const q=hash(i),x=i*3.4+(q-.5)*1.4,ht=1.6+q*1.1,cy=1.95+ht*.62;rect(x-.07,1.95,.14,ht*.5,'#7a5838');circ(x,cy,.5+q*.2,q>.5?'#5aa553':'#4c9554');circ(x-.3,cy-.12,.36,'#67b45c');circ(x+.29,cy-.1,.38,'#5fae58')}
+ rect(x0,1.5,x1-x0,.26,'#c7cbd1');
+ for(let j=Math.floor(x0/1.2);j<=Math.ceil(x1/1.2);j++)line([[j*1.2,1.5],[j*1.2,1.76]],'#adb2ba',.015);
+ for(let j=Math.floor(x0/8);j<=Math.ceil(x1/8);j++){const x=j*8+2.3;rect(x-.03,1.62,.06,1.7,'#59606b');line([[x,3.3],[x+.32,3.32]],'#59606b',.05);circ(x+.36,3.27,.07,'#f6f2cf')}
+ /* h.far : observateur de l'autre côté du vélo (voiture, 2e cycliste) : le trottoir du spectateur est alors au fond */
+ if(h.far&&!h.sp)walker(XP,1.55);
+ rect(x0,-.22,x1-x0,1.72,'#6d737c');
+ for(let j=Math.floor(x0/3);j<=Math.ceil(x1/3);j++)rect(j*3,.7,1.5,.06,'#f2f2f2');
+ rect(x0,-.16,x1-x0,.05,'#e6e6e6');
+ if(!h.car)car(xc(u),L.car,u);
+ if(!h.b2&&!h.far)bike(x2(u),L.b2,u,P2,false);
+ bike(xm(u),L.b,u,P1,true);
+ if(!h.b2&&h.far){ctx.globalAlpha=.35;bike(x2(u),-.45,u,P2,false);ctx.globalAlpha=1}
+ rect(x0,-.3,x1-x0,.08,'#e2e5e9');
+ rect(x0,Y0-.1,x1-x0,-.3-(Y0-.1),'#bcc1c8');
+ for(let j=Math.floor(x0/1.2);j<=Math.ceil(x1/1.2);j++)line([[j*1.2,Y0-.1],[j*1.2,-.3]],'#a8adb5',.015);
+ if(!h.sp&&!h.far)walker(XP,L.sp);
+}
+function dotAt(X,Yq,r,col){ctx.beginPath();ctx.arc(X,Yq,r,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke()}
+function trace2d(fn,col,f){
+ const r=Math.max(3,k*.045);
+ if(S.tr==='dots'){const n=Math.floor(S.u*DOTS+1e-6);for(let i=0;i<=n;i++){const v=i/DOTS,p=fn(v);dotAt(VX+VW/2+mir*(p.x-f(v))*k,sy(p.y),r,col)}}
+ else{const n=Math.ceil(S.u*72);if(n<1)return;ctx.beginPath();for(let i=0;i<=n;i++){const v=Math.min(i/72,S.u),p=fn(v),X=VX+VW/2+mir*(p.x-f(v))*k,Yq=sy(p.y);i?ctx.lineTo(X,Yq):ctx.moveTo(X,Yq)}strokeTrace(col)}
+}
+function strokeTrace(col){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.stroke()}
+function pill(x,y,txt){
+ ctx.font='600 13px Lexend, system-ui, sans-serif';
+ const w=ctx.measureText(txt).width+20,h=26,X=Math.max(4,Math.min(CW-w-4,x-w/2)),Yp=Math.max(4,y-h-9);
+ ctx.fillStyle='#1b1e24';ctx.beginPath();rr(X,Yp,w,h,13);ctx.fill();
+ ctx.beginPath();ctx.moveTo(x-6,Yp+h);ctx.lineTo(x+6,Yp+h);ctx.lineTo(x,Yp+h+7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,X+10,Yp+h/2+1);
+}
+function tag(x,y,t,c){ctx.font='700 15px Lexend, system-ui, sans-serif';ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t,x+9,y-9);ctx.fillStyle=c;ctx.fillText(t,x+9,y-9)}
+function marker(X,Yq,c,t,r){ctx.beginPath();ctx.arc(X,Yq,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();tag(X,Yq,t,c)}
+const ANCH={spect:()=>[XP,L.sp+1.85],cycl:()=>[xm(S.u)+.16,1.78],cycl2:()=>[x2(S.u)+.16,L.b2+1.78],car:()=>[xc(S.u),L.car+1.5]};
+
+/* habillages de la vue subjective (dessinés à l'écran) */
+function phoneOv(){
+ screen();ctx.beginPath();ctx.rect(0,0,CW,CH);rr(VX,VY,VW,VHh,12);ctx.fillStyle='#15171b';ctx.fill('evenodd');
+ const b=VX;circ(b*.5,CH/2,Math.min(b*.1,6),'#2c3038');
+ const r=Math.min(b*.32,20);ring(CW-b*.5,CH/2,r,'#ffffff',3);circ(CW-b*.5,CH/2,r*.7,'#e5383b');
+ circ(VX+18,VY+18,6,'#e5383b');ctx.font='700 13px Lexend, system-ui, sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('REC',VX+30,VY+19);
+ ctx.fillStyle='#e9c3a2';ctx.beginPath();ctx.ellipse(b*.2,CH*.8,b*.9,CH*.1,-.2,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(CW-b*.2,CH*.84,b*.9,CH*.1,.2,0,7);ctx.fill();
+}
+function carOv(){
+ screen();const W=CW,H=CH,sill=H*.58,top=H*.12;
+ ctx.fillStyle='rgba(44,58,72,.36)';ctx.fillRect(0,sill,W,H-sill);
+ ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.04,H*.8);ctx.lineTo(W*.96,H*.8);ctx.stroke();
+ ctx.beginPath();rr(W*.2,H*.68,W*.07,H*.04,6);ctx.stroke();
+ rect(0,sill-H*.02,W,H*.035,'#262a30');
+ rect(0,0,W,top,'#3a3f47');rect(0,top-3,W,3,'#2b3036');
+ poly([[W*.09,top],[W*.155,top],[W*.05,sill],[0,sill],[0,H*.42]],'#262a30');
+ rect(W*.64,top,W*.045,sill-top,'#262a30');
+ poly([[W*.95,top],[W,top],[W,sill],[W*.985,sill]],'#262a30');
+ ctx.beginPath();rr(W*.03,sill-H*.2,W*.075,H*.1,8);ctx.fillStyle='#262a30';ctx.fill();
+ ctx.beginPath();rr(W*.038,sill-H*.188,W*.059,H*.076,6);ctx.fillStyle='#9cc6e0';ctx.fill();
+ ctx.font='500 13px Lexend, system-ui, sans-serif';ctx.textBaseline='alphabetic';ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('portière rendue transparente',W*.97,H*.95);
+}
+function barOv(){
+ screen();const W=CW,H=CH;
+ ctx.lineCap='round';
+ line([[W*.17,H*.9],[W*.08,H*1.06]],'#8b7fc0',H*.035);
+ ctx.strokeStyle='#3a3e46';ctx.lineWidth=H*.035;ctx.beginPath();ctx.arc(W*.04,H*1.2,H*.34,-Math.PI*.6,-Math.PI*.1);ctx.stroke();
+ ctx.strokeStyle='#2b2e35';ctx.lineWidth=H*.03;ctx.beginPath();ctx.moveTo(W*.24,H*.78);ctx.lineTo(W*.13,H*.78);ctx.quadraticCurveTo(W*.07,H*.8,W*.09,H*.9);ctx.lineTo(W*.12,H*.95);ctx.stroke();
+ line([[W*.15,H*.8],[W*.3,H*1.08]],'#b9afe0',H*.09);
+ line([[W*.15,H*.8],[W*.21,H*.9]],'#e2bd9e',H*.07);
+ ctx.fillStyle='#4a4e58';ctx.beginPath();ctx.ellipse(W*.14,H*.785,H*.06,H*.045,0,0,7);ctx.fill();
+}
+
+function draw2d(subj){
+ const o=S.obs,ph=subj&&o==='spect';
+ if(ph){VX=CW*.07;VY=CH*.08;VW=CW*.86;VHh=CH*.84}else{VX=0;VY=0;VW=CW;VHh=CH}
+ k=VW/Wm;mir=subj&&(o==='car'||o==='cycl2')?-1:1;
+ const f=CAM[o];cam=f(S.u);
+ ctx.save();screen();ctx.beginPath();ph?rr(VX,VY,VW,VHh,12):ctx.rect(0,0,CW,CH);ctx.clip();
+ const far=mir<0;
+ scene2d({sp:subj&&o==='spect',car:far,b2:subj&&o==='cycl2',far});
+ ctx.restore();
+ if(subj){if(o==='spect')phoneOv();else if(o==='car')carOv();else barOv()}
+ ctx.save();screen();ctx.beginPath();ctx.rect(VX,VY,VW,VHh);ctx.clip();
+ const pts=PTS(),r=Math.max(3,k*.045);
+ pts.forEach(([fn,c])=>trace2d(fn,c,f));
+ pts.forEach(([fn,c,t])=>{const p=fn(S.u);marker(sx(p.x),sy(p.y),c,t,r+3)});
+ ctx.restore();
+ if(!subj){screen();const a=ANCH[o]();pill(sx(a[0]),sy(a[1]),'Toi (observateur)')}
+}
+
+/* ---------- vue 3D depuis les yeux ---------- */
+const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]}};
+let K3=null;const NZ=.04;
+function cam3(e,f,vfov){f=V.norm(f);const r=V.norm(V.cross([0,1,0],f)),u=V.cross(f,r);K3={e,f,r,u,fp:(CH/2)/Math.tan(vfov/2),cx:CW/2,cy:CH/2}}
+const tc=p=>{const d=V.sub(p,K3.e);return[V.dot(d,K3.r),V.dot(d,K3.u),V.dot(d,K3.f)]};
+const pj=c=>[K3.cx+c[0]*K3.fp/c[2],K3.cy-c[1]*K3.fp/c[2]];
+function P3(pts,col){
+ const cs=pts.map(tc),out=[];
+ for(let i=0;i<cs.length;i++){const a=cs[i],b=cs[(i+1)%cs.length],ai=a[2]>=NZ,bi=b[2]>=NZ;if(ai)out.push(a);if(ai!==bi){const t=(NZ-a[2])/(b[2]-a[2]);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),NZ])}}
+ if(out.length<3)return;ctx.beginPath();out.forEach((q,i)=>{const s=pj(q);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath();ctx.fillStyle=col;ctx.fill();
+}
+function L3(a,b,col,w){
+ let A=tc(a),B=tc(b);if(A[2]<NZ&&B[2]<NZ)return;
+ if(A[2]<NZ){const t=(NZ-A[2])/(B[2]-A[2]);A=[A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1]),NZ]}
+ else if(B[2]<NZ){const t=(NZ-B[2])/(A[2]-B[2]);B=[B[0]+t*(A[0]-B[0]),B[1]+t*(A[1]-B[1]),NZ]}
+ const s=pj(A),e=pj(B);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.strokeStyle=col;
+ ctx.lineWidth=Math.min(CH*.06,Math.max(.6,w*K3.fp/Math.max(.15,(A[2]+B[2])/2)));ctx.lineCap='round';ctx.stroke();
+}
+function C3(c,r,col,w,n){n=n||28;let p0=null;for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,p=[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a),c[2]];if(p0)L3(p0,p,col,w);p0=p}}
+function D3(c,r,col,n){n=n||22;const p=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;p.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a),c[2]])}P3(p,col)}
+function B3(p,r,col,a0,a1){const c=tc(p);if(c[2]<NZ)return;const s=pj(c);ctx.beginPath();ctx.arc(s[0],s[1],r*K3.fp/c[2],a0||0,a1||7);ctx.fillStyle=col;ctx.fill()}
+
+function bike3(m,zb,u,P,own){
+ const {t,bb,pn,pf,hip,sh,hand}=rider(m,0,u),fx=m+WB,rx=m-WB;
+ const Q=(p,dz)=>[p[0],p[1],zb+(dz||0)];
+ const st=[m-.24,.88],ht=[m+.36,.88],hb=[m+.4,.7];
+ const kR=joint(hip,pn,.48,fwd),kL=joint(hip,pf,.48,fwd),el=joint(sh,hand,.3,low);
+ const leg=(s,p,kk,col)=>{L3(Q(hip,s*.1),Q(kk,s*.11),P.shorts,.12);L3(Q(kk,s*.11),Q(p,s*.13),col,.09);L3(Q(p,s*.13),Q([p[0]+.1,p[1]],s*.13),P.dark,.05)};
+ const legR=()=>leg(-1,pn,kR,P.skin),legL=()=>leg(1,pf,kL,P.skin);
+ const arm=s=>()=>{L3(Q(sh,s*.17),Q(el,s*.2),P.sleeve,.085);L3(Q(el,s*.2),Q(hand,s*.2),P.skin,.065)};
+ const wheels=()=>{for(const wx of[rx,fx]){const c=Q([wx,R]);C3(c,R-.022,P.tire,.045);C3(c,.3,P.rim,.014,20);for(let i=0;i<10;i++){const a=-Math.PI/2-t+i*Math.PI/5;L3(c,Q([wx+.29*Math.cos(a),R+.29*Math.sin(a)]),P.rim,.008)}B3(c,.035,P.dark)}};
+ const frame=()=>{const F=(a,b,w)=>L3(Q(a),Q(b),P.frame,w);F([rx,R],bb,.035);F([rx,R],st,.03);F(bb,st,.04);F(st,ht,.04);F(bb,hb,.045);F(ht,hb,.05);F(hb,[fx,R],.035);
+  L3(Q(st),Q([m-.26,.97]),P.dark,.03);L3(Q([m-.37,.99]),Q([m-.15,1.0]),P.dark,.05);L3(Q(bb,-.06),Q(pn,-.06),P.dark,.03);L3(Q(bb,.06),Q(pf,.06),P.dark,.03)};
+ const bar=()=>{const g=[m+.44,.96],d=[m+.42,.86];L3(Q(ht),Q(g),P.dark,.03);L3(Q(g,-.21),Q(g,.21),P.dark,.03);L3(Q(g,-.21),Q(d,-.21),P.dark,.03);L3(Q(g,.21),Q(d,.21),P.dark,.03)};
+ const rNear=tc(Q([m,.6],-.1))[2]<tc(Q([m,.6],.1))[2];
+ const order=rNear?[legL,arm(1),legR,arm(-1)]:[legR,arm(-1),legL,arm(1)];
+ order[0]();if(!own)order[1]();wheels();frame();
+ if(!own)L3(Q(hip),Q(sh),P.jersey,.2);
+ order[2]();bar();order[3]();if(own)order[1]();
+ if(!own){B3(Q([m+.16,1.6]),.1,P.skin);B3(Q([m+.15,1.63]),.12,P.helmet,Math.PI,2*Math.PI)}
+}
+function car3(cx,u){
+ const zc=Z.car,zn=zc-.85,zf=zc+.85,t=2*sOf(u)/.31,near=K3.e[2]<zc?zn:zf,far=near===zn?zf:zn;
+ const side=z=>CARB.map(([x,y])=>[cx+x,y,z]);
+ P3(side(far),'#5c84a5');
+ const qs=[];for(let i=0;i<CARB.length-1;i++){const a=CARB[i],b=CARB[i+1];qs.push({q:[[cx+a[0],a[1],zn],[cx+b[0],b[1],zn],[cx+b[0],b[1],zf],[cx+a[0],a[1],zf]],c:(i===3||i===5)?'#b7d6ec':'#7aa0bf',d:tc([cx+(a[0]+b[0])/2,(a[1]+b[1])/2,zc])[2]})}
+ qs.sort((p,q)=>q.d-p.d).forEach(o=>P3(o.q,o.c));
+ P3(side(near),'#6f98b9');
+ const W=a=>a.map(([x,y])=>[cx+x,y,near]);P3(W(WIN1),'#d4ebf8');P3(W(WIN2),'#d4ebf8');
+ L3([cx-.14,.96,near],[cx-.14,.32,near],'#5a809e',.02);
+ const dz=near<zc?-.02:.02;
+ for(const wx of[-1.3,1.35]){const c=[cx+wx,.31,near+dz];D3(c,.31,'#23262c');D3(c,.17,'#c5ccd5',14);for(let i=0;i<5;i++){const a=-t+i*Math.PI*2/5;L3(c,[c[0]+.15*Math.cos(a),c[1]+.15*Math.sin(a),c[2]],'#8d96a2',.03)}}
+}
+function walker3(){const x=XP,z=Z.sp,y=.12;L3([x-.06,y+.9,z],[x-.1,y,z],'#4b5563',.11);L3([x+.06,y+.9,z],[x+.1,y,z],'#4b5563',.11);L3([x,y+.92,z],[x,y+1.38,z],'#d98a6c',.32);L3([x-.17,y+1.35,z],[x-.2,y+.98,z],'#d98a6c',.08);L3([x+.17,y+1.35,z],[x+.2,y+.98,z],'#d98a6c',.08);B3([x,y+1.58,z],.12,'#e9c3a2');B3([x,y+1.61,z],.125,'#4a3426',Math.PI,2*Math.PI)}
+function tree3(x,z,q){const ht=1.6+q*1.1,y=.12;L3([x,y,z],[x,y+ht*.62,z],'#7a5838',.16);const cy=y+ht*.62+.1;B3([x,cy,z],.55+q*.2,q>.5?'#5aa553':'#4c9554');B3([x-.32,cy-.12,z],.38,'#67b45c');B3([x+.3,cy-.1,z],.4,'#5fae58')}
+function carInterior(cx){
+ const zc=Z.car,zr=zc-.85,zl=zc+.85,Q=(x,y,z)=>[cx+x,y,z];
+ P3([Q(-1.1,1.42,zr),Q(.45,1.44,zr),Q(.45,1.44,zl),Q(-1.1,1.42,zl)],'#3a3f47');
+ P3([Q(-1.15,.3,zr),Q(1.1,.3,zr),Q(1.1,.95,zr),Q(-1.15,.95,zr)],'rgba(44,58,72,.36)');
+ L3(Q(-1.15,.95,zr),Q(1.1,.95,zr),'#262a30',.06);
+ P3([Q(-.2,.95,zr),Q(-.08,.95,zr),Q(-.08,1.43,zr),Q(-.2,1.43,zr)],'#262a30');
+ L3(Q(1.08,.96,zr),Q(.42,1.44,zr),'#262a30',.09);L3(Q(-1.2,.93,zr),Q(-.8,1.42,zr),'#262a30',.12);
+ L3(Q(-.8,1.42,zr),Q(.42,1.44,zr),'#262a30',.05);
+ P3([Q(1.0,.98,zr-.18),Q(1.24,.98,zr-.18),Q(1.24,1.13,zr-.18),Q(1.0,1.13,zr-.18)],'#262a30');
+ P3([Q(1.02,1.0,zr-.19),Q(1.22,1.0,zr-.19),Q(1.22,1.11,zr-.19),Q(1.02,1.11,zr-.19)],'#9cc6e0');
+ L3(Q(.2,.65,zr),Q(.32,.65,zr),'rgba(255,255,255,.35)',.025);
+}
+function draw3d(){
+ VX=0;VY=0;VW=CW;VHh=CH;
+ const o=S.obs,u=S.u,m=xm(u),b2=x2(u),c=xc(u);
+ if(o==='spect')cam3([XP,1.62,Z.sp],[Math.sin(16*DEG)*Math.cos(14*DEG),-Math.sin(14*DEG),Math.cos(16*DEG)*Math.cos(14*DEG)],50*DEG);
+ else if(o==='cycl')cam3([m+.16,1.62,0],[Math.cos(-58*DEG),Math.sin(-58*DEG),0],72*DEG);
+ else if(o==='cycl2')cam3([b2+.16,1.62,Z.b2],[m+.2-(b2+.16),.55-1.62,-Z.b2],70*DEG);
+ else cam3([c+.25,1.15,Z.car+.37],[0,Math.sin(-12*DEG),-Math.cos(12*DEG)],52*DEG);
+ const e=K3.e,fh=V.norm([K3.f[0]||1e-6,0,K3.f[2]]),hz=tc([e[0]+fh[0]*500,0,e[2]+fh[2]*500]),hy=hz[2]>NZ?pj(hz)[1]:-CH;
+ screen();const g=ctx.createLinearGradient(0,Math.min(hy-CH*.8,0),0,Math.max(hy,1));g.addColorStop(0,'#78c3f1');g.addColorStop(1,'#d6effb');ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
+ const X0=e[0]-150,X1=e[0]+150,G=(z0,z1,y,col)=>P3([[X0,y,z0],[X1,y,z0],[X1,y,z1],[X0,y,z1]],col);
+ G(-.6,4.5,0,'#6d737c');
+ G(-.48,-.42,.003,'#ececec');
+ for(let j=Math.floor((e[0]-45)/3);j<=Math.ceil((e[0]+45)/3);j++)P3([[j*3,.003,1.92],[j*3+1.5,.003,1.92],[j*3+1.5,.003,1.98],[j*3,.003,1.98]],'#f2f2f2');
+ P3([[X0,0,-.6],[X1,0,-.6],[X1,.12,-.6],[X0,.12,-.6]],'#e2e5e9');P3([[X0,0,4.5],[X1,0,4.5],[X1,.12,4.5],[X0,.12,4.5]],'#e2e5e9');
+ G(-4.3,-.6,.12,'#c7cbd1');G(4.5,6.2,.12,'#c7cbd1');G(6.2,200,.12,'#8cc46c');G(-200,-4.3,.12,'#8cc46c');
+ for(let j=Math.floor((e[0]-30)/1.2);j<=Math.ceil((e[0]+30)/1.2);j++){L3([j*1.2,.121,-.6],[j*1.2,.121,-4.3],'#adb2ba',.015);L3([j*1.2,.121,4.5],[j*1.2,.121,6.2],'#adb2ba',.015)}
+ const ob=[];
+ for(let i=Math.floor((e[0]-45)/3.4);i<=Math.ceil((e[0]+45)/3.4);i++){const q=hash(i),x=i*3.4+(q-.5)*1.4,z=7.2+q*.8;ob.push({d:tc([x,1.5,z])[2],f:()=>tree3(x,z,q)})}
+ for(let i=Math.floor((e[0]-45)/4.1);i<=Math.ceil((e[0]+45)/4.1);i++){const q=hash(i+50),x=i*4.1+1.3+(q-.5),z=-5.8-q*.6;ob.push({d:tc([x,1.5,z])[2],f:()=>tree3(x,z,q)})}
+ for(let j=Math.floor((e[0]-45)/8);j<=Math.ceil((e[0]+45)/8);j++){const x=j*8+2.3;ob.push({d:tc([x,1.5,4.8])[2],f:()=>{L3([x,.12,4.8],[x,3.3,4.8],'#59606b',.07);L3([x,3.3,4.8],[x,3.35,4.35],'#59606b',.05);B3([x,3.28,4.3],.08,'#f6f2cf')}})}
+ ob.push({d:tc([e[0],.5,-4.3])[2],f:()=>{P3([[X0,.12,-4.3],[X1,.12,-4.3],[X1,1.0,-4.3],[X0,1.0,-4.3]],'#4f8f4a');P3([[X0,1.0,-4.3],[X1,1.0,-4.3],[X1,1.0,-4.9],[X0,1.0,-4.9]],'#5fa457')}});
+ if(o!=='spect')ob.push({d:tc([XP,1,Z.sp])[2],f:walker3});
+ ob.push({d:tc([b2,.6,Z.b2])[2],f:()=>{if(o==='car')ctx.globalAlpha=.35;bike3(b2,Z.b2,u,P2,o==='cycl2');ctx.globalAlpha=1}});
+ ob.push({d:tc([m,.6,0])[2],f:()=>bike3(m,0,u,P1,o==='cycl')});
+ if(o!=='car')ob.push({d:tc([c,.8,Z.car])[2],f:()=>car3(c,u)});
+ ob.filter(q=>q.d>-6).sort((a,b)=>b.d-a.d).forEach(q=>q.f());
+ if(o==='car')carInterior(c);
+ /* trace : points fixes par rapport à l'observateur */
+ const ox=OX[o],now=ox(u),r=Math.max(3,CW*.0042),pts=PTS();
+ screen();
+ pts.forEach(([fn,col])=>{
+  const W3=v=>{const p=fn(v);return[p.x+now-ox(v),p.y,0]};
+  if(S.tr==='dots'){const n=Math.floor(u*DOTS+1e-6);for(let i=0;i<=n;i++){const cc=tc(W3(i/DOTS));if(cc[2]>NZ){const s=pj(cc);dotAt(s[0],s[1],r,col)}}}
+  else{const n=Math.ceil(u*72);if(n<1)return;ctx.beginPath();let pen=false;for(let i=0;i<=n;i++){const cc=tc(W3(Math.min(i/72,u)));if(cc[2]>NZ){const s=pj(cc);pen?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);pen=true}else pen=false}strokeTrace(col)}
+ });
+ pts.forEach(([fn,col,t])=>{const p=fn(u),cc=tc([p.x,p.y,0]);if(cc[2]>NZ){const s=pj(cc);marker(s[0],s[1],col,t,r+3)}});
+ if(o==='car'){ctx.font='500 13px Lexend, system-ui, sans-serif';ctx.textBaseline='alphabetic';ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('portière rendue transparente',CW*.97,CH*.95)}
+}
+
+function draw(){
+ if(!CW)return;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);mir=1;
+ if(S.view==='3d'||(S.view==='subj'&&S.obs==='cycl'))draw3d();else draw2d(S.view==='subj');
+ $('pg').style.width=(S.u/N*100)+'%';
+ $('turns').textContent=`Tours de roue : ${(Math.floor(S.u*10+1e-6)/10).toLocaleString('fr-FR')} sur ${N}`;
+}
+function size(){
+ const w=$('stage').clientWidth;if(!w)return;
+ const n=w<520?2:3;if(n!==N){N=n;D=N*TURN;S.u=Math.min(S.u,N)}
+ Wm=D+2*(WB+R)+.55;CW=w;CH=Math.round(VH*CW/Wm);dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.style.height=CH+'px';cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);draw();
+}
+
+/* commandes */
+function ui(){
+ for(const [id,key] of [['obsSeg','obs'],['viewSeg','view'],['ptSeg','pt'],['trSeg','tr'],['spdSeg','spd']])
+  for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(S[key])));
+ $('play').innerHTML=playing?'&#10074;&#10074; Pause':S.u>=N-1e-6?'&#8634; Rejouer':'&#9654;&#xFE0E; Lecture';
+ $('big').hidden=S.started;
+ $('st').textContent=STATUS[S.view][S.obs];
+ $('projBtn').textContent=proj?'Quitter la projection':'Mode projection';
+}
+const setObs=v=>{S.obs=v;ui();draw()};
+function seg(id,key,num){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;ui();draw()})}
+seg('obsSeg','obs');seg('viewSeg','view');seg('ptSeg','pt');seg('trSeg','tr');seg('spdSeg','spd',true);
+function play(){if(S.u>=N-1e-6&&!playing)S.u=0;playing=!playing;S.started=true;ui();draw()}
+$('play').addEventListener('click',play);$('big').addEventListener('click',play);
+$('step').addEventListener('click',()=>{playing=false;S.started=true;S.u=Math.min(N,(Math.floor(S.u*DOTS+1e-6)+1)/DOTS);ui();draw()});
+$('rst').addEventListener('click',()=>{S.u=0;playing=true;S.started=true;ui();draw()});
+$('projBtn').addEventListener('click',()=>{
+ proj=!proj;document.body.classList.toggle('proj',proj);ui();
+ try{if(proj&&document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!proj&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ $('sim').scrollIntoView();
+});
+const VIEWS=['all','subj','3d'];
+addEventListener('keydown',e=>{
+ const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(t.closest&&t.closest('button')&&!t.closest('#sim'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const m={' ':play,ArrowRight:()=>$('step').click(),r:()=>$('rst').click(),R:()=>$('rst').click(),v:()=>{S.view=VIEWS[(VIEWS.indexOf(S.view)+1)%3];ui();draw()},V:()=>{S.view=VIEWS[(VIEWS.indexOf(S.view)+1)%3];ui();draw()},'1':()=>setObs('spect'),'2':()=>setObs('cycl'),'3':()=>setObs('cycl2'),'4':()=>setObs('car')}[e.key];
+ if(m){e.preventDefault();m()}
+});
+function tick(ts){
+ if(playing){const dt=Math.min(.05,(ts-last)/1000);S.u+=dt*.34*S.spd;if(S.u>=N){S.u=N;playing=false;ui()}draw()}
+ last=ts;requestAnimationFrame(tick);
+}
+
+/* questions */
+const sel=(id,v,dis)=>`<select id="${id}"${dis?' disabled':''}><option value="">Choisir…</option>${OPTS.map(([o,t])=>`<option value="${o}"${o===v?' selected':''}>${t}</option>`).join('')}</select>`;
+function cards(list,pfx,store,dis,mark){
+ return list.map(o=>`<div class="card"><h3>${o.name}</h3>${['C','A'].map(p=>{const id=`${pfx}-${o.id}-${p}`,v=store[id]||'',m=mark?(v===ANS[o.id][p]?'ok':'ko'):'';return `<div class="fld ${m}"><label for="${id}">${PN[p]}</label><div class="sw">${sel(id,v,dis)}${m?`<b class="mk" aria-label="${m==='ok'?'juste':'à revoir'}">${m==='ok'?'✓':'✗'}</b>`:''}</div></div>`}).join('')}</div>`).join('');
+}
+const H2=OBS.slice(0,2);
+function renderHyp(){$('hyp').innerHTML=cards(H2,'h',S.hyp,S.hypLock,false);const b=$('hypBtn');b.disabled=S.hypLock;b.textContent=S.hypLock?'Hypothèses enregistrées ✓':'J’enregistre mes hypothèses'}
+function renderObs(){$('obs').innerHTML=cards(OBS,'o',S.ob,false,S.obChk)}
+function renderCmp(){
+ const c=$('cmp');
+ if(!S.obDone){c.innerHTML='<p class="wait">Cette étape s’affiche quand tu as vérifié tes observations (étape 2).</p>';return}
+ if(!S.hypLock){c.innerHTML='<p class="wait">Tu n’as pas enregistré d’hypothèses à l’étape 1 : fais-le pour pouvoir comparer.</p>';return}
+ c.innerHTML='<p style="margin:12px 0 0">Compare ce que tu avais prévu avec ce que montre l’animation :</p>'+H2.flatMap(o=>['C','A'].map(p=>{const h=S.hyp[`h-${o.id}-${p}`],g=ANS[o.id][p],ok=h===g;return `<div class="cr ${ok?'ok':'ko'}"><b>${ok?'✓':'✗'}</b><span>${PN[p]}, vu par ${o.par} : tu avais prévu « ${LAB[h]} » → hypothèse <strong>${ok?'validée':'invalidée'}</strong>${ok?'':` (en réalité : ${LAB[g]})`}.</span></div>`})).join('');
+}
+function fb(i){const v=S.q['q'+i],e=$('fb'+i);if(v===undefined){e.textContent='';e.className='fb';return}const ok=v===QS[i].a;e.className='fb '+(ok?'ok':'ko');e.textContent=ok?'✓ Juste. '+QS[i].f:'✗ Ce n’est pas ça : relis la question et regarde à nouveau l’animation.'}
+function score(){const ks=Object.keys(S.q);const c=QS.filter((q,i)=>S.q['q'+i]===q.a).length;$('qs').textContent=ks.length?`Bonnes réponses : ${c} sur ${QS.length}`:''}
+function renderQ(){
+ $('qcm').innerHTML=QS.map((q,i)=>`<fieldset><legend>${i+1}. ${q.q}</legend>${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"${S.q['q'+i]===j?' checked':''}>${o}</label>`).join('')}<p class="fb" id="fb${i}"></p></fieldset>`).join('');
+ QS.forEach((q,i)=>fb(i));score();
+}
+function renderAll(){renderHyp();renderObs();renderCmp();renderQ();$('concl').value=S.txt;$('model').hidden=!S.rev;$('hypMsg').textContent='';$('obsMsg').textContent='';$('obsMsg').className='msg'}
+document.addEventListener('change',e=>{
+ const t=e.target,id=t.id||'';
+ if(id.startsWith('h-'))S.hyp[id]=t.value;
+ else if(id.startsWith('o-')){S.ob[id]=t.value;if(S.obChk){S.obChk=false;renderObs();$('obsMsg').textContent='';const n=$(id);n&&n.focus()}}
+ else if(t.type==='radio'&&/^q\d+$/.test(t.name)){S.q[t.name]=+t.value;fb(+t.name.slice(1));score()}
+});
+$('concl').addEventListener('input',e=>{S.txt=e.target.value});
+$('hypBtn').addEventListener('click',()=>{
+ const ids=H2.flatMap(o=>['C','A'].map(p=>`h-${o.id}-${p}`)),m=$('hypMsg');
+ if(ids.some(i=>!S.hyp[i])){m.className='msg ko';m.textContent='Complète les 4 cases avant d’enregistrer.';return}
+ S.hypLock=true;renderHyp();renderCmp();m.className='msg ok';m.textContent='Hypothèses enregistrées : lance maintenant l’animation pour les vérifier.';
+});
+$('obsBtn').addEventListener('click',()=>{
+ S.obChk=true;S.obDone=true;renderObs();renderCmp();
+ const c=OBS.reduce((s,o)=>s+['C','A'].filter(p=>S.ob[`o-${o.id}-${p}`]===ANS[o.id][p]).length,0),m=$('obsMsg');
+ m.className='msg '+(c===8?'ok':'ko');
+ m.textContent=c===8?'8 sur 8 : toutes tes observations sont justes. Passe à l’étape 3.':`${c} sur 8 justes. Les cases en rouge sont à revoir : retourne sur l’animation avec cet observateur et ce point suivi.`;
+});
+$('revBtn').addEventListener('click',()=>{S.rev=true;$('model').hidden=false});
+$('clr').addEventListener('click',()=>{
+ const b=$('clr');
+ if(Date.now()-clrArm>4000){clrArm=Date.now();b.textContent='Clique encore pour tout effacer';setTimeout(()=>{if(Date.now()-clrArm>=4000)b.textContent='Effacer toutes mes réponses'},4100);return}
+ clrArm=0;b.textContent='Effacer toutes mes réponses';
+ Object.assign(S,{hyp:{},hypLock:false,ob:{},obChk:false,obDone:false,q:{},txt:'',rev:false});renderAll();
+});
+
+/* démarrage */
+function start(d){
+ if(d&&typeof d==='object')for(const key of Object.keys(S))if(key in d)S[key]=d[key];
+ if(!STATUS[S.view])S.view='all';
+ renderAll();ui();
+ const ro=new ResizeObserver(size);ro.observe($('stage'));size();
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+ requestAnimationFrame(tick);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

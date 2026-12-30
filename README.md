@@ -1,6 +1,8 @@
 # Mon petit cahier
 
-Site d'entraînement au calcul mental et de révision des bases du collège, pour une classe de 2nde pro.
+Site d'entraînement au calcul mental et de révision des bases du collège, pour une classe de 2nde pro, avec un espace physique-chimie (animations des TP).
+
+À l'accueil, l'élève choisit d'abord sa matière (Mathématiques ou Physique-chimie), puis son pseudo, et arrive dans l'espace de la matière. La matière est retenue le temps de la visite ; le lien « Changer de matière » permet de revenir au choix.
 
 - **Ma séance** : 10 calculs, niveau 1 à 5, opérations au choix, analyse des erreurs et conseils, puis une nouvelle série ciblée (3 essais).
 - **Revoir les bases** : 10 fiches courtes avec un exemple et 5 calculs pour vérifier.
@@ -24,7 +26,9 @@ Thèmes : lundi Médias, mardi Écologie, mercredi Numérique, jeudi Société, 
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Accueil |
+| `index.html` | Accueil : choix de la matière, pseudo, puis espace mathématiques |
+| `physique/` | Espace physique-chimie et ses animations (`velo/`, `manege/`), avec le QR code du site |
+| `assets/accueil.js` | Choix de la matière et du pseudo à l'accueil |
 | `entrainement/` | Page de la séance de calcul |
 | `bases/` | Les 10 fiches |
 | `videos/` | Programme et archives des vidéos |

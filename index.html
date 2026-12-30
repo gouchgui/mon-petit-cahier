@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon petit cahier · calcul mental et révisions</title>
-<meta name="description" content="Entraînement au calcul mental en 10 calculs, conseils personnalisés et fiches de révision du collège.">
+<meta name="description" content="Mathématiques : calcul mental en 10 calculs, conseils personnalisés et fiches de révision du collège. Physique-chimie : les animations des TP.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='5' y='3' width='24' height='28' rx='5' fill='%23E6E1F5'/%3E%3Cpath d='M11 11h12M11 17h12M11 23h7' stroke='%234A3F7A' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,12 +16,40 @@
 <header class="entete">
   <div class="entete-in">
     <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="5" fill="#E6E1F5"></rect><path d="M11 11h12M11 17h12M11 23h7" stroke="#4A3F7A" stroke-width="2.4" stroke-linecap="round"></path></svg>Mon petit cahier</a>
-    <nav class="nav" aria-label="Navigation principale"><a href="entrainement/index.html">Ma séance</a><a href="bases/index.html">Revoir les bases</a><a href="videos/index.html">Le petit plus du jour</a></nav>
+    <nav class="nav" aria-label="Navigation principale"><a href="entrainement/index.html">Ma séance</a><a href="bases/index.html">Revoir les bases</a><a href="videos/index.html">Le petit plus du jour</a><a href="index.html" data-changer>Changer de matière</a></nav>
   </div>
 </header>
 <main id="contenu">
 <div class="wrap">
-<div class="pile">
+<section id="porte" class="porte" aria-labelledby="t-porte">
+  <p class="surtitre" data-aujourdhui></p>
+  <h1 id="t-porte">Bienvenue sur<br>Mon petit cahier</h1>
+  <div id="etape-1" class="porte-etape">
+    <p class="etape">Étape 1 sur 2 · Choisis ta matière</p>
+    <div class="matieres">
+      <button class="matiere maths" type="button" data-matiere="maths"><b>Mathématiques</b><span class="petit">Calcul mental, révisions du collège et vidéo du jour</span></button>
+      <button class="matiere physique" type="button" data-matiere="physique"><b>Physique-chimie</b><span class="petit">Les animations des TP</span></button>
+    </div>
+  </div>
+  <div id="etape-2" class="porte-etape cache">
+    <p class="etape">Étape 2 sur 2 · <span id="porte-matiere"></span></p>
+    <form id="porte-form" class="carte porte-etape">
+      <label for="porte-pseudo" class="titre" style="font-size:32px">Qui es-tu ?</label>
+      <p class="petit">Choisis un pseudo, pas ton vrai nom. Il reste sur cet appareil.</p>
+      <div class="actions">
+        <input id="porte-pseudo" type="text" maxlength="20" autocomplete="off" placeholder="Ton pseudo" class="champ">
+        <button class="btn" type="submit">C’est moi</button>
+      </div>
+      <p class="alerte" id="porte-alerte" role="alert"></p>
+      <div id="porte-pseudos" class="porte-etape cache">
+        <p class="label" style="margin:0">Déjà venu sur cet appareil ? Choisis ton pseudo :</p>
+        <div class="actions" id="porte-liste"></div>
+      </div>
+    </form>
+    <div class="actions"><button class="btn clair" type="button" id="porte-retour">← Changer de matière</button></div>
+  </div>
+</section>
+<div id="espace-maths" class="pile cache">
 <section class="hero">
   <div class="hero-texte">
     <p class="surtitre" data-aujourdhui></p>
@@ -55,5 +83,6 @@
 </footer>
 <script src="assets/videos.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/accueil.js"></script>
 </body>
 </html>
