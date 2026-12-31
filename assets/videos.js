@@ -206,5 +206,12 @@ window.VIDEOS = [
     source: "Universcience (Le Blob) – série Interviews",
     duree: "9 min",
     url: "https://leblob.fr/videos/demain-tous-urbains"
+  },
+  {
+    date: "2027-01-01",
+    titre: "Faut-il totalement arrêter le sucre ? Démêler le vrai du faux",
+    source: "Universcience (Le Blob) – série Explication",
+    duree: "10 min",
+    url: "https://leblob.fr/videos/faut-il-totalement-arreter-le-sucre"
   }
 ];
